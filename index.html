@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitCoach AR | Treino em Casa & Aprenda Libras</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+  <!-- MediaPipe Pose (configuração original preservada) -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+
+  <!-- MediaPipe Hands (leitura das mãos para a prática de Libras) -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Figtree', 'sans-serif'], mono: ['Figtree', 'sans-serif'], display: ['Bricolage Grotesque', 'Figtree', 'sans-serif'] },
+          colors: {
+            emerald: { 200: '#bfe6db', 300: '#8fd3c0', 400: '#6cc4ab', 500: '#4fb99f', 600: '#3a9b83' },
+            cyan:    { 200: '#cfdaea', 300: '#aebfd8', 400: '#8fa6c6', 500: '#7189ad' },
+            sky:     { 100: '#e0e6fc', 200: '#cdd6fa', 300: '#aebbf6', 400: '#8da2ee', 500: '#6f86e0' },
+            amber:   { 200: '#f1dba9', 300: '#e9c680', 400: '#e0b25f', 500: '#c99a45' },
+            red:     { 200: '#f2c3c8', 300: '#ec9ea7', 400: '#e07b88', 500: '#cc5f6d' },
+            gray:    { 100: '#e9eef3', 200: '#d3dce4', 300: '#b7c3cf', 400: '#8795a3', 500: '#66778a', 900: '#0e141b' }
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="h-screen w-screen flex flex-col select-none font-sans studio-bg">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="h-14 glass-panel border-b border-emerald-500/20 px-4 flex items-center justify-between z-30 shrink-0 hud-header">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg brand-badge flex items-center justify-center">
+        <i class="ph-bold ph-heartbeat text-white text-lg pulse-icon"></i>
+      </div>
+      <h1 class="font-display font-extrabold text-sm md:text-base brand-title">FitCoach AR</h1>
+    </div>
+
+    <!-- Painel ao vivo durante o treino -->
+    <div id="liveHud" class="hidden max-md:hidden items-center gap-5">
+      <div class="text-center">
+        <span class="text-[11px] font-mono text-gray-400 block">Exercício</span>
+        <span id="hudStep" class="font-display font-bold text-base text-emerald-400">1 / 6</span>
+      </div>
+      <div class="h-7 w-px bg-emerald-500/20"></div>
+      <div class="text-center">
+        <span class="text-[11px] font-mono text-gray-400 block">Repetições</span>
+        <span id="hudReps" class="font-display font-extrabold text-base text-cyan-400 neon-text-cyan">0 / 8</span>
+      </div>
+      <div class="h-7 w-px bg-emerald-500/20"></div>
+      <div class="text-center">
+        <span class="text-[11px] font-mono text-gray-400 block">Calorias</span>
+        <span id="hudKcal" class="font-mono font-bold text-sm text-amber-300">0.0 kcal</span>
+      </div>
+      <div class="h-7 w-px bg-emerald-500/20"></div>
+      <div class="w-32">
+        <div class="flex justify-between text-[11px] font-mono mb-1">
+          <span class="text-gray-400">Postura</span>
+          <span id="hudFormText" class="text-emerald-400">100%</span>
+        </div>
+        <div class="w-full h-2 bg-gray-900 rounded-full overflow-hidden border border-emerald-500/25">
+          <div id="hudFormBar" class="h-full form-bar-fill transition-all duration-150" style="width: 100%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controles -->
+    <div class="flex items-center gap-2">
+      <button id="toggleLibrasBtn" title="Ligar/desligar o intérprete de Libras durante o treino" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-xs font-bold text-sky-200 transition flex items-center gap-1.5 libras-pill-active">
+        <i class="ph-bold ph-hands-clapping text-sky-300 text-sm"></i>
+        <span class="hidden sm:inline">Libras:</span> <strong id="librasStateLabel">ON</strong>
+      </button>
+
+      <button id="headerPlayerBtn" title="Ver ou editar aluno" class="flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 transition">
+        <span id="headerPlayerAvatar" class="text-sm leading-none text-emerald-300"><i class="ph-bold ph-barbell"></i></span>
+        <div class="text-left leading-tight">
+          <span id="headerPlayerTag" class="text-[11px] font-display font-bold text-white block">ATLETA_LUCAS</span>
+          <span id="headerPlayerId" class="text-[11px] font-mono text-emerald-300 hidden lg:block">#FIT-4821</span>
+        </div>
+      </button>
+
+      <div id="poseStatusBadge" class="hidden items-center gap-2 px-2.5 py-1 rounded-full bg-white/5 border border-emerald-500/20">
+        <span id="poseDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="poseStatusText" class="text-[11px] font-mono text-gray-300">Câmera Off</span>
+      </div>
+
+      <label for="cameraSelect" class="sr-only">Selecionar câmera</label>
+      <select id="cameraSelect" title="Selecionar câmera" aria-label="Selecionar câmera"
+        class="fit-select max-w-[145px] px-2 py-1.5 rounded-lg text-xs">
+        <option value="">Câmera padrão</option>
+      </select>
+
+      <button id="headerCamBtn" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs font-semibold text-emerald-300 transition flex items-center gap-1.5">
+        <i id="headerCamIcon" class="ph-bold ph-video-camera"></i> <span id="headerCamText">Ligar Câmera</span>
+      </button>
+
+      <button id="recalibrateBtn" title="Recalibrar altura e centro" class="hidden px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-gray-300 transition flex items-center gap-1">
+        <i class="ph ph-crosshair"></i> <span class="hidden lg:inline">Calibrar</span>
+      </button>
+
+      <button id="skipStepBtn" title="Avançar para o próximo exercício" class="hidden px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-xs font-medium text-cyan-200 transition flex items-center gap-1">
+        <i class="ph-bold ph-skip-forward"></i> <span class="hidden lg:inline">Pular</span>
+      </button>
+
+      <button id="pauseBtn" title="Pausar treino (Esc)" class="hidden px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-gray-300 transition flex items-center gap-1">
+        <i class="ph-fill ph-pause"></i> <span class="hidden lg:inline">Pausar</span>
+      </button>
+
+      <button id="stopGameBtn" title="Encerrar o treino e voltar ao menu" class="hidden px-3 py-1.5 rounded-lg bg-red-500 hover:bg-red-400 border border-red-300/40 text-xs font-bold text-white shadow-lg shadow-red-900/40 transition active:scale-95 flex items-center gap-1.5">
+        <i class="ph-fill ph-stop-circle text-sm"></i> <span>Encerrar<span class="hidden lg:inline"> treino</span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== PALCO ==================== -->
+  <main class="flex-1 relative overflow-hidden flex items-center justify-center stage-grid">
+    <video id="webcamVideo" class="opacity-0 pointer-events-none absolute w-px h-px" playsinline autoplay muted></video>
+    <canvas id="gameCanvas" class="absolute inset-0 w-full h-full"></canvas>
+
+    <!-- Progresso geral do treino -->
+    <div id="songProgressContainer" class="hidden absolute top-0 left-0 right-0 h-1.5 bg-white/10 z-20">
+      <div id="songProgressBar" class="h-full progress-energy-bar w-0 transition-all duration-200"></div>
+    </div>
+
+    <!-- Aviso rápido -->
+    <div id="toast" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-xl glass-panel text-xs text-gray-100 shadow-xl max-w-[90%] text-center toast-banner"></div>
+
+    <!-- Cue ao vivo do treinador (feedback de execução) -->
+    <div id="liveCue" aria-live="polite" class="hidden absolute left-1/2 -translate-x-1/2 bottom-28 z-30 px-4 py-2 rounded-full cue-banner text-xs font-semibold text-center max-w-[88%]"></div>
+
+    <!-- Cartão do instrutor durante o treino -->
+    <div id="workoutCoachCard" class="hidden absolute top-4 left-4 right-4 md:right-auto md:w-[465px] z-20 glass-panel rounded-2xl p-3.5 coach-card shadow-2xl">
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <span id="coachBadge" class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-[11px] font-mono font-bold text-emerald-300">Exercício 1 de 6</span>
+        <span id="coachMuscle" class="text-[11px] font-mono text-cyan-300">Mobilidade & Ombros</span>
+      </div>
+      <h3 id="coachTitle" class="font-display text-base md:text-lg font-black text-white leading-snug">1. Alcance Alternado de Ombros</h3>
+      <p id="coachInstruction" class="text-xs text-gray-200 mt-1 leading-relaxed"></p>
+
+      <details id="coachHowto" class="coach-howto mt-2" open>
+        <summary>
+          <span class="flex items-center gap-1.5"><i class="ph-bold ph-list-checks text-emerald-300"></i> Como fazer</span>
+          <span id="coachTempo" class="font-mono text-[10px] text-amber-300"></span>
+        </summary>
+        <ol id="coachHowtoList" class="coach-steps"></ol>
+        <p id="coachMistake" class="coach-mistake"></p>
+      </details>
+
+      <div id="coachLibrasBox" class="mt-2 p-2 rounded-xl bg-sky-500/12 border border-sky-400/35">
+        <div class="flex items-center justify-between text-[11px] font-mono text-sky-300 mb-0.5">
+          <span class="flex items-center gap-1"><i class="ph-bold ph-hands-clapping"></i> Sinal e glosa em Libras</span>
+          <span id="coachLibrasHandshape" class="text-sky-200 font-bold">Config.: Mão Aberta</span>
+        </div>
+        <p id="coachLibrasGloss" class="font-mono text-[11px] font-bold text-white tracking-wide"></p>
+      </div>
+
+      <div class="mt-2.5 pt-2 border-t border-emerald-500/20 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 text-[11px] text-amber-300">
+          <i class="ph-fill ph-lightbulb"></i>
+          <span id="coachTip"></span>
+        </div>
+        <span id="coachRepCounter" class="font-display text-xs font-extrabold text-emerald-400 shrink-0">0 / 8</span>
+      </div>
+    </div>
+
+    <!-- Barra do espelho postural -->
+    <div id="cameraTestBar" class="hidden absolute bottom-5 left-1/2 -translate-x-1/2 z-30 glass-panel px-5 py-3 rounded-2xl flex flex-wrap items-center justify-between gap-3 shadow-2xl border border-emerald-500/35 w-[95%] max-w-4xl">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
+        <div>
+          <p class="text-xs font-bold text-white">Espelho postural</p>
+          <p class="text-[11px] text-gray-400">Teste: <strong>agachar</strong>, <strong>pular</strong>, <strong>inclinar</strong>, <strong>mãos no peito</strong> e <strong>mãos ao alto</strong>.</p>
+          <div id="autoCalibWrap" class="auto-calib" data-state="idle">
+            <span id="autoCalibText">Calibração automática: fique em pé e parado…</span>
+            <span class="auto-calib-track"><span id="autoCalibBar"></span></span>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="quickSkinSelect" title="Trocar visual ao vivo" class="fit-select rounded-xl px-2.5 py-2 text-xs text-emerald-200">
+          <option value="none">Câmera Real + Esqueleto</option>
+          <option value="ninja">Cyber Atleta</option>
+          <option value="kitsune">Kitsune Ágil</option>
+          <option value="samurai">Samurai Força</option>
+          <option value="astro">Astronauta Zero-G</option>
+          <option value="custom">Foto Própria</option>
+        </select>
+        <button id="backToMenuBtn" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-medium text-gray-200 transition">Menu</button>
+        <button id="startFromTestBtn" class="px-4 py-2 rounded-xl btn-primary-fit text-white font-display font-bold text-xs flex items-center gap-1.5">
+          <i class="ph-fill ph-play"></i> Iniciar treino
+        </button>
+      </div>
+    </div>
+
+    <!-- Pausa -->
+    <div id="pauseOverlay" class="hidden absolute inset-0 z-30 items-center justify-center bg-black/60 backdrop-blur-sm flex">
+      <div class="glass-panel rounded-2xl p-6 text-center max-w-sm w-full mx-4 neon-border">
+        <h2 class="font-display text-2xl font-black text-white mb-1">Treino pausado</h2>
+        <p id="pauseMsg" class="text-xs text-gray-400 mb-3"></p>
+        <div class="mb-4 p-2.5 rounded-xl bg-white/5 border border-white/10 text-left">
+          <label for="pauseSkinSelect" class="text-[11px] font-mono text-emerald-300 block mb-1">Visual na câmera</label>
+          <select id="pauseSkinSelect" class="w-full fit-select rounded-lg px-2.5 py-1.5 text-xs text-white">
+            <option value="none">Câmera Real + Guias</option>
+            <option value="ninja">Cyber Atleta</option>
+            <option value="kitsune">Kitsune Ágil</option>
+            <option value="samurai">Samurai Força</option>
+            <option value="astro">Astronauta Zero-G</option>
+            <option value="custom">Foto / PNG Personalizado</option>
+          </select>
+        </div>
+        <div class="flex gap-2">
+          <button id="resumeBtn" class="flex-1 py-2.5 rounded-xl btn-primary-fit text-white font-display font-bold text-xs">Retomar</button>
+          <button id="pauseQuitBtn" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-gray-200">Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MENU INICIAL ==================== -->
+    <div id="startOverlay" class="relative z-20 max-w-3xl w-full mx-4 max-h-[calc(100vh-4.2rem)] overflow-y-auto glass-panel rounded-2xl p-4 md:p-5 neon-border">
+
+      <!-- Aluno (compacto) -->
+      <section id="playerRegistrationSection" class="mb-3 p-2.5 rounded-xl section-card-emerald">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="activePlayerAvatarBox" class="w-9 h-9 rounded-xl bg-[#0c1218] border border-emerald-400/40 flex items-center justify-center text-lg shrink-0 text-emerald-300"><i class="ph-bold ph-barbell"></i></div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-mono text-emerald-300">Aluno</span>
+                <span id="activePlayerIdBadge" class="text-[11px] font-mono px-1.5 rounded bg-white/10 text-cyan-300">#FIT-4821</span>
+              </div>
+              <p id="activePlayerSummary" class="text-xs font-bold text-white truncate"></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <select id="savedPlayersSelect" title="Trocar de aluno" class="fit-select rounded-lg px-2 py-1.5 text-[11px] text-gray-200 max-w-[165px]"></select>
+            <button id="toggleRegFormBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-[11px] font-semibold text-emerald-200 transition flex items-center gap-1">
+              <i class="ph-bold ph-user-plus"></i> <span id="toggleRegFormText">Editar</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="playerRegForm" class="hidden mt-3 pt-3 border-t border-white/10">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <p class="text-[11px] font-semibold text-emerald-300 flex items-center gap-1.5"><i class="ph-fill ph-identification-card text-sm"></i> Ficha do aluno</p>
+            <button id="generateFakePlayerBtn" type="button" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-[11px] font-semibold text-cyan-200 transition flex items-center gap-1">
+              <i class="ph-bold ph-shuffle"></i> Gerar perfil de teste
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 mb-2.5">
+            <div>
+              <label for="regGamerTag" class="text-[11px] font-mono text-gray-400 block mb-1">Apelido *</label>
+              <input id="regGamerTag" type="text" maxlength="18" placeholder="Ex: ATLETA_LUCAS" class="w-full fit-input rounded-lg px-2.5 py-1.5 text-xs font-display text-emerald-300">
+            </div>
+            <div>
+              <label for="regFullName" class="text-[11px] font-mono text-gray-400 block mb-1">Nome completo *</label>
+              <input id="regFullName" type="text" maxlength="42" placeholder="Ex: Lucas Andrade Costa" class="w-full fit-input rounded-lg px-2.5 py-1.5 text-xs text-white">
+            </div>
+            <div>
+              <label for="regEmail" class="text-[11px] font-mono text-gray-400 block mb-1">E-mail</label>
+              <input id="regEmail" type="email" maxlength="50" placeholder="lucas.fit@fitcoach.com.br" class="w-full fit-input rounded-lg px-2.5 py-1.5 text-xs text-white">
+            </div>
+            <div>
+              <label for="regCity" class="text-[11px] font-mono text-gray-400 block mb-1">Cidade / UF</label>
+              <input id="regCity" type="text" maxlength="32" placeholder="Ex: Boituva - SP" class="w-full fit-input rounded-lg px-2.5 py-1.5 text-xs text-white">
+            </div>
+            <div>
+              <label for="regPlayerId" class="text-[11px] font-mono text-gray-400 block mb-1">Matrícula</label>
+              <input id="regPlayerId" type="text" readonly class="w-full bg-[#0c1218]/70 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-mono text-emerald-300 cursor-not-allowed">
+            </div>
+            <div>
+              <label class="text-[11px] font-mono text-gray-400 block mb-1">Ícone</label>
+              <div id="avatarPicker" class="flex items-center gap-1">
+                <button type="button" data-avatar="barbell" class="avatar-opt w-7 h-7 rounded-lg bg-white/10 border border-emerald-400 text-sm flex items-center justify-center"><i class="ph-bold ph-barbell"></i></button>
+                <button type="button" data-avatar="person-simple-run" class="avatar-opt w-7 h-7 rounded-lg bg-[#0c1218] border border-white/15 text-sm flex items-center justify-center"><i class="ph-bold ph-person-simple-run"></i></button>
+                <button type="button" data-avatar="hand-waving" class="avatar-opt w-7 h-7 rounded-lg bg-[#0c1218] border border-white/15 text-sm flex items-center justify-center"><i class="ph-bold ph-hand-waving"></i></button>
+                <button type="button" data-avatar="fire" class="avatar-opt w-7 h-7 rounded-lg bg-[#0c1218] border border-white/15 text-sm flex items-center justify-center"><i class="ph-bold ph-fire"></i></button>
+                <button type="button" data-avatar="lightning" class="avatar-opt w-7 h-7 rounded-lg bg-[#0c1218] border border-white/15 text-sm flex items-center justify-center"><i class="ph-bold ph-lightning"></i></button>
+                <button type="button" data-avatar="medal" class="avatar-opt w-7 h-7 rounded-lg bg-[#0c1218] border border-white/15 text-sm flex items-center justify-center"><i class="ph-bold ph-medal"></i></button>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] text-gray-400">O histórico de treinos e de Libras fica salvo neste navegador.</span>
+            <div class="flex items-center gap-2">
+              <button id="deletePlayerBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-[11px] text-red-300 transition">Remover</button>
+              <button id="savePlayerBtn" type="button" class="px-3.5 py-1.5 rounded-lg btn-primary-fit text-white font-display font-bold text-[11px] flex items-center gap-1.5">
+                <i class="ph-bold ph-check-circle"></i> Salvar
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Abas principais -->
+      <div class="main-tabs mb-3" role="tablist">
+        <button id="tabTrain" type="button" role="tab" data-tab="train" class="main-tab active"><i class="ph-bold ph-barbell"></i>Treinar</button>
+        <button id="tabLibras" type="button" role="tab" data-tab="libras" class="main-tab"><i class="ph-bold ph-hands-clapping"></i>Aprender Libras</button>
+      </div>
+
+      <!-- ======== ABA: TREINAR ======== -->
+      <div id="panelTrain" role="tabpanel">
+        <p class="step-title"><span class="step-num">1</span> Escolha o treino</p>
+        <div id="programCards" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3"></div>
+        <select id="programSelect" class="hidden" aria-hidden="true" tabindex="-1">
+          <option value="fullbody">Treino completo</option>
+          <option value="cardio_hiit">Cardio HIIT</option>
+          <option value="strength_core">Força e core</option>
+          <option value="mobility">Mobilidade leve</option>
+          <option value="custom">Personalizado</option>
+        </select>
+
+        <!-- Seletor de exercícios do treino personalizado -->
+        <div id="customPicker" class="hidden mb-3 p-3 rounded-xl bg-sky-500/[0.06] border border-sky-400/30">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <p class="text-xs font-bold text-sky-200 flex items-center gap-1.5">
+              <i class="ph-bold ph-list-checks text-sky-400 text-base"></i>
+              Quais exercícios você quer fazer? <span id="customCount" class="font-normal text-gray-400">(0 selecionados)</span>
+            </p>
+            <button id="customClearBtn" type="button" class="text-[11px] font-semibold text-gray-400 hover:text-white underline">Limpar seleção</button>
+          </div>
+          <div id="customExerciseGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          <p id="customHint" class="hidden text-[11px] text-amber-300 mt-2"><i class="ph-bold ph-warning mr-1"></i>Selecione ao menos um exercício para começar.</p>
+          <p class="text-[10px] text-gray-500 mt-2">Toque novamente para remover. A ordem dos exercícios segue a ordem em que você selecionou.</p>
+        </div>
+
+        <p class="step-title"><span class="step-num">2</span> Escolha o nível</p>
+        <div id="levelSeg" class="seg mb-3">
+          <button type="button" data-level="easy" class="level-btn seg-btn">Iniciante<small>5 reps</small></button>
+          <button type="button" data-level="normal" class="level-btn seg-btn selected">Intermediário<small>8 reps</small></button>
+          <button type="button" data-level="hard" class="level-btn seg-btn">Avançado<small>12 reps</small></button>
+        </div>
+        <select id="difficultySelect" class="hidden" aria-hidden="true" tabindex="-1">
+          <option value="easy">Iniciante</option>
+          <option value="normal" selected>Intermediário</option>
+          <option value="hard">Avançado</option>
+        </select>
+
+        <p class="step-title"><span class="step-num">3</span> Fique em pé a ~1,5 m da câmera e comece</p>
+
+        <!-- Erro de câmera -->
+        <div id="cameraErrorBox" class="hidden mb-3 p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-xs text-red-200 flex items-start gap-2.5">
+          <i class="ph-fill ph-warning-circle text-red-400 text-lg shrink-0 mt-0.5"></i>
+          <div>
+            <p class="font-bold text-red-300 mb-0.5">Não foi possível iniciar a câmera</p>
+            <p id="cameraErrorMsg" class="text-red-200/90 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <button id="startGameBtn" class="w-full py-3.5 px-5 rounded-xl btn-primary-fit text-white font-display font-bold text-sm flex items-center justify-center gap-2">
+          <i class="ph-fill ph-play text-base"></i> Começar treino
+        </button>
+        <div class="grid grid-cols-2 gap-2 mt-2">
+          <button id="enableCamOnlyBtn" class="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-emerald-500/30 text-[11px] font-semibold text-emerald-200 transition flex items-center justify-center gap-1.5">
+            <i class="ph-bold ph-video-camera text-emerald-400"></i> Testar câmera
+          </button>
+          <button id="manualModeBtn" class="py-2 px-3 rounded-xl bg-transparent hover:bg-white/5 border border-white/10 text-[11px] text-gray-300 transition">
+            Sem câmera? Usar mouse/teclado
+          </button>
+        </div>
+
+        <label class="mt-3 flex items-center gap-2 cursor-pointer text-xs text-sky-200 px-3 py-2 rounded-xl bg-sky-500/10 border border-sky-400/25">
+          <input id="menuLibrasCheck" type="checkbox" checked class="accent-sky-400 rounded">
+          <span><strong>Intérprete de Libras</strong> durante o treino (sinal animado, glosa e pulso visual do ritmo)</span>
+        </label>
+
+        <!-- Opções avançadas (tudo que antes ocupava a tela inicial) -->
+        <details class="adv mt-3">
+          <summary><span class="flex items-center gap-1.5"><i class="ph-fill ph-sliders-horizontal text-emerald-400"></i> Mais opções</span><span class="text-[11px] font-mono text-gray-400">sensibilidade, música, visual</span></summary>
+          <div class="adv-body">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+              <div>
+                <label class="text-[11px] font-mono text-cyan-300 block mb-1">Sensibilidade da câmera</label>
+                <select id="sensitivitySelect" class="w-full fit-select rounded-lg px-2.5 py-2 text-xs text-white">
+                  <option value="turbo" selected>Turbo (ultra rápida)</option>
+                  <option value="high">Alta (ágil e precisa)</option>
+                  <option value="normal">Padrão (suave)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] font-mono text-gray-400 block mb-1">Música / ritmo</label>
+                <select id="trackSelect" class="w-full fit-select rounded-lg px-2.5 py-2 text-xs text-white">
+                  <option value="cyber">01. Ritmo Ativo (116 BPM)</option>
+                  <option value="pulse">02. Cardio Pulse (128 BPM)</option>
+                  <option value="overdrive">03. Energia Total (136 BPM)</option>
+                  <option value="mute">Visual silencioso (sem som)</option>
+                  <option value="custom">Áudio próprio (MP3/WAV)</option>
+                  <optgroup label="Músicas da pasta /musics">
+                    <option value="file:../musics/26. onerepublic_-_good_life_-_good_life_(zf.fm).mp3">OneRepublic — Good Life</option>
+                    <option value="file:../musics/Ace of Base - Happy Nation (Lyrics)(720P_60FPS)(mp3).mp3">Ace of Base — Happy Nation</option>
+                    <option value="file:../musics/Ed_Sheeran_-_Shapes_of_You_(mp3.pm).mp3">Ed Sheeran — Shapes of You</option>
+                    <option value="file:../musics/Linkin Park - In The End.mp3">Linkin Park — In The End</option>
+                    <option value="file:../musics/Sia - Cheap Thrills (ft. Sean Paul) (Lyrics)  Up with it girl Rock with it girl.mp3">Sia — Cheap Thrills</option>
+                    <option value="file:../musics/The Weeknd - In Your Eyes (Official Audio).mp3">The Weeknd — In Your Eyes</option>
+                  </optgroup>
+                </select>
+              </div>
+            </div>
+            <label class="mb-3 bg-[#0c1218] hover:bg-white/5 border border-dashed border-white/20 rounded-lg px-3 py-1.5 text-xs text-gray-300 flex items-center gap-1.5 cursor-pointer transition w-fit">
+              <i class="ph ph-upload-simple text-emerald-400"></i>
+              <span id="customFileLabel" class="truncate max-w-[200px]">Enviar MP3/WAV local…</span>
+              <input type="file" id="audioFileInput" accept="audio/*" class="hidden">
+            </label>
+
+            <!-- Visual do corpo -->
+            <section id="skinSelectorSection" class="mb-3 p-3 rounded-xl section-card-cyan">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <div>
+                  <p class="text-xs font-bold text-cyan-300 flex items-center gap-1.5"><i class="ph-fill ph-person-arms-spread text-base"></i> Como você aparece na tela</p>
+                  <p class="text-[11px] text-gray-400">Câmera real com linhas de postura ou um avatar 2D.</p>
+                </div>
+                <label class="flex items-center gap-1.5 cursor-pointer bg-[#0c1218] px-2.5 py-1.5 rounded-lg border border-white/15 text-[11px] text-gray-200">
+                  <input id="skinHideBgCheck" type="checkbox" class="accent-emerald-400 rounded">
+                  <span>Ocultar fundo da webcam</span>
+                </label>
+              </div>
+              <div id="skinGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                <button type="button" data-skin="none" class="skin-card p-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-center transition">
+                  <span class="text-xl block leading-tight"><i class="ph ph-camera text-emerald-300"></i></span>
+                  <span class="text-[11px] font-bold text-white block mt-0.5">Espelho Real</span>
+                  <span class="text-[11px] text-emerald-200 block">Câmera + Guias</span>
+                </button>
+                <button type="button" data-skin="ninja" class="skin-card p-2 rounded-xl bg-[#0c1218] border border-white/15 hover:border-emerald-400/50 text-center transition">
+                  <span class="text-xl block leading-tight"><i class="ph ph-robot text-emerald-300"></i></span>
+                  <span class="text-[11px] font-bold text-white block mt-0.5">Cyber Atleta</span>
+                  <span class="text-[11px] text-gray-400 block">Exoesqueleto</span>
+                </button>
+                <button type="button" data-skin="kitsune" class="skin-card p-2 rounded-xl bg-[#0c1218] border border-white/15 hover:border-emerald-400/50 text-center transition">
+                  <span class="text-xl block leading-tight"><i class="ph ph-paw-print text-emerald-300"></i></span>
+                  <span class="text-[11px] font-bold text-white block mt-0.5">Kitsune</span>
+                  <span class="text-[11px] text-gray-400 block">Agilidade</span>
+                </button>
+                <button type="button" data-skin="samurai" class="skin-card p-2 rounded-xl bg-[#0c1218] border border-white/15 hover:border-emerald-400/50 text-center transition">
+                  <span class="text-xl block leading-tight"><i class="ph ph-sword text-emerald-300"></i></span>
+                  <span class="text-[11px] font-bold text-white block mt-0.5">Samurai</span>
+                  <span class="text-[11px] text-gray-400 block">Força</span>
+                </button>
+                <button type="button" data-skin="astro" class="skin-card p-2 rounded-xl bg-[#0c1218] border border-white/15 hover:border-emerald-400/50 text-center transition">
+                  <span class="text-xl block leading-tight"><i class="ph ph-rocket-launch text-emerald-300"></i></span>
+                  <span class="text-[11px] font-bold text-white block mt-0.5">Astronauta</span>
+                  <span class="text-[11px] text-gray-400 block">Cardio</span>
+                </button>
+                <label for="skinFileInput" id="skinCustomCard" data-skin="custom" class="skin-card p-2 rounded-xl bg-[#0c1218] border border-dashed border-white/25 hover:border-emerald-400 text-center transition cursor-pointer">
+                  <span id="skinCustomPreviewIcon" class="text-xl block leading-tight"><i class="ph ph-image text-emerald-300"></i></span>
+                  <span class="text-[11px] font-bold text-white block mt-0.5">Sua Foto</span>
+                  <span id="skinCustomLabel" class="text-[11px] text-emerald-300 block truncate">Enviar PNG</span>
+                  <input type="file" id="skinFileInput" accept="image/*" class="hidden">
+                </label>
+              </div>
+            </section>
+
+            <!-- Catálogo -->
+            <section class="mb-3 p-3 rounded-xl bg-white/[0.03] border border-white/10">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <p class="text-xs font-bold text-white flex items-center gap-1.5"><i class="ph-fill ph-barbell text-emerald-400 text-base"></i> Todos os exercícios <span class="font-normal text-gray-400">(toque para escolher um treino do tipo)</span></p>
+                <div id="categoryTabs" class="flex flex-wrap gap-1.5">
+                  <button type="button" data-cat="all" class="cat-tab active px-2.5 py-1 rounded-lg text-[11px] font-semibold">Todos</button>
+                  <button type="button" data-cat="cardio" class="cat-tab px-2.5 py-1 rounded-lg text-[11px] font-semibold">Cardio</button>
+                  <button type="button" data-cat="strength" class="cat-tab px-2.5 py-1 rounded-lg text-[11px] font-semibold">Força</button>
+                  <button type="button" data-cat="libras" class="cat-tab px-2.5 py-1 rounded-lg text-[11px] font-semibold">Libras</button>
+                </div>
+              </div>
+              <div id="exerciseCatalogGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2"></div>
+            </section>
+
+            <!-- Arduino -->
+            <details class="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
+              <summary class="text-xs font-semibold text-gray-300 cursor-pointer flex items-center justify-between">
+                <span class="flex items-center gap-1.5"><i class="ph-fill ph-game-controller text-cyan-400"></i> Controle auxiliar (Arduino / teclado)</span>
+                <span id="joyStatus" class="text-[11px] font-mono text-gray-400">opcional</span>
+              </summary>
+              <div class="mt-2 pt-2 border-t border-white/10 flex items-center gap-3">
+                <div class="relative w-12 h-12 shrink-0 rounded-full border border-white/20 bg-[#0c1218]">
+                  <span id="joyDot" class="absolute w-2.5 h-2.5 rounded-full bg-cyan-400" style="left:calc(50% - 5px);top:calc(50% - 5px)"></span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <button id="joyConnectBtn" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-xs font-semibold text-cyan-200 transition">Conectar Arduino USB</button>
+                  <p class="text-[11px] text-gray-400 mt-1">Direção: <span id="joyDirText" class="text-white font-mono">—</span> · Teclas: <strong>←/→</strong> inclinar, <strong>↓</strong> agachar, <strong>↑</strong> pular, <strong>Shift</strong> peito, <strong>Q</strong> mãos ao alto.</p>
+                </div>
+              </div>
+              <p id="joyMsg" class="hidden mt-2 text-[11px] text-amber-300"></p>
+            </details>
+          </div>
+        </details>
+      </div>
+
+      <!-- ======== ABA: APRENDER LIBRAS ======== -->
+      <div id="panelLibras" class="hidden" role="tabpanel">
+        <div class="mb-3">
+          <div class="flex items-center justify-between mb-1">
+            <p class="text-xs font-bold text-sky-200">Seu progresso em Libras</p>
+            <span id="librasProgressText" class="text-[11px] font-mono text-sky-300">0 de 12 sinais</span>
+          </div>
+          <div class="w-full h-2 bg-gray-900 rounded-full overflow-hidden border border-sky-400/25">
+            <div id="librasProgressBar" class="h-full progress-energy-bar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div id="librasModeSeg" class="seg mb-3">
+          <button type="button" data-lmode="lessons" class="lmode-btn seg-btn selected">Lições<small>aprender os sinais</small></button>
+          <button type="button" data-lmode="cards" class="lmode-btn seg-btn">Flashcards<small>revisar</small></button>
+          <button type="button" data-lmode="quiz" class="lmode-btn seg-btn">Quiz<small>testar</small></button>
+          <button type="button" data-lmode="alphabet" class="lmode-btn seg-btn">Alfabeto<small>letras A–Z</small></button>
+          <button type="button" data-lmode="phrase" class="lmode-btn seg-btn">Frase<small>digite e pratique</small></button>
+        </div>
+
+        <div id="librasView"></div>
+
+        <p class="mt-3 text-[11px] text-gray-400 leading-relaxed">
+          ℹAs descrições são um apoio em texto e podem variar entre regiões; a leitura das mãos confere forma, local e movimento de forma aproximada. Para ver os sinais em vídeo e confirmar a forma correta, consulte o
+          <a href="https://www.ines.gov.br" target="_blank" rel="noopener" class="text-sky-300 underline">site do INES</a>
+          ou aprenda com um instrutor surdo.
+        </p>
+      </div>
+    </div>
+
+    <!-- ==================== RELATÓRIO FINAL ==================== -->
+    <div id="resultOverlay" class="hidden relative z-20 max-w-md w-full mx-4 glass-panel rounded-2xl p-6 text-center neon-border">
+      <p id="resultSubtitle" class="text-xs font-mono text-emerald-400 mb-1">Sessão concluída</p>
+      <h2 id="resultTitle" class="font-display text-2xl md:text-3xl font-black text-white mb-2">Treino concluído</h2>
+
+      <div class="mb-3 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between text-left">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="resPlayerAvatar" class="text-xl text-emerald-300"><i class="ph-bold ph-barbell"></i></span>
+          <div class="min-w-0">
+            <p id="resPlayerTag" class="font-display text-xs font-bold text-white truncate">ATLETA_LUCAS</p>
+            <p id="resPlayerMeta" class="text-[11px] text-gray-300 truncate"></p>
+          </div>
+        </div>
+        <span id="resPlayerId" class="text-[11px] font-mono px-2 py-0.5 rounded bg-black/40 text-emerald-300 shrink-0">#FIT-4821</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mb-3 text-left">
+        <div class="bg-white/5 border border-white/10 rounded-xl p-3">
+          <span class="text-[11px] font-mono text-gray-400 block">Repetições</span>
+          <span id="resReps" class="font-display text-lg font-bold text-emerald-400">0 / 0</span>
+        </div>
+        <div class="col-span-2 bg-amber-500/10 border border-amber-400/35 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-mono text-amber-200 block"><i class="ph-fill ph-fire"></i> Calorias queimadas (estimativa)</span>
+            <span class="text-[10px] text-gray-400">Valor aproximado, calculado pelas repetições feitas.</span>
+          </div>
+          <span id="resKcal" class="font-display text-2xl font-black text-amber-300 shrink-0 ml-3">0.0 kcal</span>
+        </div>
+        <div class="bg-white/5 border border-white/10 rounded-xl p-3">
+          <span class="text-[11px] font-mono text-gray-400 block">Postura</span>
+          <span id="resForm" class="font-mono text-sm font-bold text-cyan-400">100%</span>
+        </div>
+        <div class="bg-white/5 border border-white/10 rounded-xl p-3">
+          <span class="text-[11px] font-mono text-gray-400 block">Tempo ativo</span>
+          <span id="resTime" class="font-mono text-sm font-bold text-white">00:00</span>
+        </div>
+      </div>
+      <p id="resExtra" class="text-[11px] font-mono text-gray-300 mb-3"></p>
+
+      <div id="resLeaderboardBox" class="mb-4 p-2.5 rounded-xl bg-white/5 border border-white/10 text-left">
+        <p class="text-[11px] font-mono text-gray-400 mb-1.5">Ranking dos alunos</p>
+        <div id="resLeaderboardList" class="space-y-1 text-xs"></div>
+      </div>
+
+      <div class="flex gap-2">
+        <button id="playAgainBtn" class="flex-[2] py-3 rounded-xl btn-primary-fit text-white font-display font-bold text-sm">Repetir treino</button>
+        <button id="resultMenuBtn" class="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-gray-200 transition">Menu</button>
+      </div>
+    </div>
+    <!-- ==================== RESUMO AO ENCERRAR ==================== -->
+    <div id="kcalSummaryOverlay" class="hidden absolute inset-0 z-40 items-center justify-center bg-black/65 backdrop-blur-sm">
+      <div class="max-w-sm w-full mx-4 glass-panel rounded-2xl p-6 text-center neon-border">
+        <p class="text-xs font-mono text-emerald-400 mb-1" id="kcalSumSubtitle">Treino encerrado</p>
+        <h2 class="font-display text-xl font-black text-white mb-3">Calorias queimadas</h2>
+        <div class="py-4 mb-3 rounded-2xl bg-amber-500/10 border border-amber-400/35">
+          <i class="ph-fill ph-fire text-3xl text-amber-300"></i>
+          <p id="kcalSumValue" class="font-display text-4xl font-black text-amber-300 leading-tight">0.0 kcal</p>
+          <p class="text-[11px] text-gray-400 mt-1">estimativa aproximada</p>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mb-4 text-left">
+          <div class="bg-white/5 border border-white/10 rounded-xl p-2">
+            <span class="text-[10px] font-mono text-gray-400 block">Repetições</span>
+            <span id="kcalSumReps" class="font-mono text-sm font-bold text-emerald-400">0 / 0</span>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-xl p-2">
+            <span class="text-[10px] font-mono text-gray-400 block">Exercício</span>
+            <span id="kcalSumSteps" class="font-mono text-sm font-bold text-cyan-400">0 / 0</span>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-xl p-2">
+            <span class="text-[10px] font-mono text-gray-400 block">Tempo</span>
+            <span id="kcalSumTime" class="font-mono text-sm font-bold text-white">00:00</span>
+          </div>
+        </div>
+        <button id="kcalSumCloseBtn" class="w-full py-3 rounded-xl btn-primary-fit text-white font-display font-bold text-sm">Voltar ao menu</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Coach falante: orienta o aluno com voz e texto -->
+  <div id="agentPanel" class="hidden fixed bottom-4 right-4 z-50 agent-panel max-w-[min(24rem,calc(100%-2rem))]">
+    <button id="agentMuteBtn" type="button" title="Ativar/desativar voz" class="agent-mute"><i class="ph-fill ph-speaker-high"></i></button>
+    <div class="flex items-start gap-2.5 pr-8">
+      <div class="agent-avatar"><i class="ph-fill ph-robot"></i></div>
+      <div class="min-w-0">
+        <p class="text-[10px] font-mono font-bold text-emerald-300 mb-0.5">COACH FIT</p>
+        <p id="agentText" aria-live="polite" class="text-xs leading-snug text-gray-100"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="libras-hands.js"></script>
+  <script src="libras.js"></script>
+</body>
+</html>

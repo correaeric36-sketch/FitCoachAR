@@ -1,0 +1,310 @@
+/* FitCoach AR - sistema visual sobrio: superficies solidas, um acento jade, Libras em azul-violeta */
+:root{
+  --bg:#0b1016; --surface:#111820; --raised:#17212b; --inset:#0c1218;
+  --line:#243240; --line-2:#33465a;
+  --tx:#e9eef3; --tx-2:#b7c3cf; --tx-3:#8795a3;
+  --pri:#4fb99f; --pri-hi:#6cc4ab; --pri-ink:#06201a;
+  --lib:#8da2ee; --amber:#e0b25f; --rose:#e07b88;
+  --r-m:14px; --ease:cubic-bezier(.22,1,.36,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+body.studio-bg{background:var(--bg);color:var(--tx);margin:0;overflow:hidden;font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased}
+.font-display{letter-spacing:-.01em}
+.stage-grid{background:radial-gradient(ellipse 70% 60% at 50% 40%,#121c26 0%,#0a0f15 100%)}
+.glass-panel{background:var(--surface);border:1px solid var(--line);box-shadow:0 18px 48px -18px rgba(0,0,0,.65)}
+.hud-header{background:var(--surface);border-bottom:1px solid var(--line)}
+.neon-text-cyan{text-shadow:none}
+.neon-border{border-color:var(--line-2)}
+.brand-badge{background:var(--pri)}
+.brand-badge i{color:var(--pri-ink)!important}
+.brand-title{color:var(--tx);font-weight:700}
+.pulse-icon{animation:none}
+.libras-pill-active{box-shadow:none}
+.form-bar-fill,.progress-energy-bar{background:var(--pri);box-shadow:none}
+.coach-card{background:rgba(17,24,32,.94);border:1px solid var(--line-2);box-shadow:0 18px 44px -14px rgba(0,0,0,.7)}
+.section-card-emerald,.section-card-cyan{background:var(--raised);border:1px solid var(--line)}
+.toast-banner{background:var(--raised);border-color:var(--line-2);box-shadow:0 14px 34px rgba(0,0,0,.55)}
+
+.fit-input,.fit-select{background:var(--inset);border:1px solid var(--line-2);color:var(--tx);transition:border-color .18s var(--ease),box-shadow .18s var(--ease)}
+.fit-input:hover,.fit-select:hover{border-color:#47607a}
+.fit-input:focus,.fit-select:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(79,185,159,.22)}
+
+.btn-primary-fit{background:var(--pri);color:var(--pri-ink)!important;border:0;font-weight:700;transition:background .18s var(--ease),transform .18s var(--ease)}
+.btn-primary-fit:hover{background:var(--pri-hi)}
+.btn-primary-fit:active{transform:translateY(1px)}
+.btn-primary-fit i{color:inherit}
+
+.cat-tab{background:transparent;border:1px solid var(--line);color:var(--tx-2);transition:all .18s var(--ease)}
+.cat-tab:hover{border-color:var(--line-2);color:var(--tx)}
+.cat-tab.active{background:rgba(79,185,159,.14);border-color:var(--pri);color:var(--tx)}
+.exercise-tile{background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:.7rem .6rem;text-align:center;transition:border-color .2s var(--ease),background .2s var(--ease)}
+.exercise-tile:hover{border-color:var(--pri);background:#1a2733}
+
+.custom-ex-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:.75rem .5rem;border-radius:12px;background:var(--raised);border:1px solid var(--line);text-align:center;color:var(--tx-2);transition:border-color .2s var(--ease),background .2s var(--ease),color .2s var(--ease)}
+.custom-ex-tile:hover{border-color:var(--lib);color:var(--tx)}
+.custom-ex-tile.selected{border-color:var(--lib);background:rgba(141,162,238,.12);box-shadow:inset 0 0 0 1px var(--lib)}
+.custom-ex-check{position:absolute;top:5px;right:5px;width:16px;height:16px;display:flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--line-2);color:var(--tx-3);font-size:9px;line-height:1}
+.custom-ex-tile.selected .custom-ex-check{background:var(--lib);border-color:var(--lib);color:#0b1220}
+.custom-ex-ico{font-size:1.35rem;line-height:1}
+.custom-ex-name{font-size:.74rem;font-weight:700;color:var(--tx)}
+
+#startOverlay{padding:1.25rem}
+@media(min-width:768px){#startOverlay{padding:1.6rem}}
+.main-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--inset);border:1px solid var(--line)}
+.main-tab{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.65rem .85rem;border-radius:10px;font-size:.86rem;font-weight:600;color:var(--tx-3);transition:all .2s var(--ease)}
+.main-tab:hover{color:var(--tx)}
+.main-tab.active{background:var(--raised);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line-2)}
+.main-tab.active i{color:var(--pri-hi)}
+#tabLibras.active i{color:var(--lib)}
+
+.step-title{display:flex;align-items:center;gap:.6rem;margin:.2rem 0 .6rem;font-size:.86rem;font-weight:600;color:var(--tx-2)}
+.step-num{display:inline-flex;align-items:center;justify-content:center;width:1.4rem;height:1.4rem;border-radius:999px;border:1px solid var(--pri);color:var(--pri-hi);font-size:.72rem;font-weight:700}
+
+.prog-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:.85rem .9rem;text-align:left;border-radius:var(--r-m);background:var(--raised);border:1px solid var(--line);transition:border-color .2s var(--ease),background .2s var(--ease)}
+.prog-card:hover{border-color:var(--line-2);background:#1a2733}
+.prog-card.selected{border-color:var(--pri);background:rgba(79,185,159,.1);box-shadow:inset 0 0 0 1px var(--pri)}
+.prog-ico{font-size:1.4rem;color:var(--pri-hi);margin-bottom:4px}
+.prog-name{font-size:.88rem;font-weight:700;color:var(--tx)}
+.prog-desc{font-size:.74rem;color:var(--tx-3)}
+
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.seg-btn{display:flex;flex-direction:column;align-items:center;gap:1px;padding:.6rem .5rem;border-radius:12px;font-size:.82rem;font-weight:600;color:var(--tx-2);background:var(--raised);border:1px solid var(--line);transition:all .18s var(--ease)}
+.seg-btn small{font-size:.72rem;font-weight:500;color:var(--tx-3)}
+.seg-btn:hover{border-color:var(--line-2);color:var(--tx)}
+.seg-btn.selected{background:rgba(79,185,159,.12);border-color:var(--pri);color:var(--tx);box-shadow:inset 0 0 0 1px var(--pri)}
+.seg-btn.selected small{color:var(--pri-hi)}
+#librasModeSeg .seg-btn.selected{background:rgba(141,162,238,.12);border-color:var(--lib);box-shadow:inset 0 0 0 1px var(--lib)}
+#librasModeSeg .seg-btn.selected small{color:var(--lib)}
+
+details.adv{border-radius:var(--r-m);background:var(--raised);border:1px solid var(--line);overflow:hidden}
+details.adv>summary{display:flex;align-items:center;justify-content:space-between;padding:.75rem .95rem;font-size:.84rem;font-weight:600;color:var(--tx-2);cursor:pointer;list-style:none}
+details.adv>summary:hover{color:var(--tx)}
+details.adv>summary::-webkit-details-marker{display:none}
+details.adv[open]>summary{border-bottom:1px solid var(--line)}
+.adv-body{padding:.95rem}
+
+.lib-group{margin:.3rem 0 .5rem;font-size:.78rem;font-weight:600;color:var(--lib)}
+.sign-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:.9rem .5rem;border-radius:var(--r-m);background:var(--raised);border:1px solid var(--line);transition:border-color .2s var(--ease),background .2s var(--ease)}
+.sign-card:hover{border-color:var(--lib);background:#1a2733}
+.sign-card.done{border-color:rgba(79,185,159,.55)}
+.sign-emoji{font-size:1.7rem;line-height:1;color:var(--lib)}
+.sign-card.done .sign-emoji{color:var(--pri-hi)}
+.sign-word{font-size:.8rem;font-weight:600;color:var(--tx);text-align:center}
+.sign-check{position:absolute;top:7px;right:8px;font-size:.8rem;color:var(--pri-hi)}
+.lesson-hero{display:flex;align-items:center;gap:1rem;padding:.8rem;border-radius:16px;background:var(--raised);border:1px solid var(--line)}
+.lesson-emoji{display:inline-flex;align-items:center;justify-content:center;width:4.6rem;height:4.6rem;font-size:2.4rem;color:var(--lib);border-radius:16px;background:rgba(141,162,238,.1);border:1px solid rgba(141,162,238,.3);flex-shrink:0}
+.lesson-row{display:flex;align-items:flex-start;gap:.7rem;padding:.65rem .8rem;border-radius:12px;background:var(--raised);border:1px solid var(--line)}
+.lesson-ico{font-size:1.1rem;width:1.5rem;text-align:center;margin-top:1px;color:var(--lib)}
+.lesson-label{font-size:.74rem;font-weight:600;color:var(--lib)}
+.lesson-text{font-size:.84rem;color:var(--tx);line-height:1.45}
+.flashcard{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:220px;padding:1.35rem;text-align:center;border-radius:18px;background:var(--raised);border:1px solid var(--line-2);transition:border-color .25s ease,background .25s ease}
+.flashcard:hover{border-color:var(--lib)}
+.flashcard.flipped{border-color:var(--pri);background:#14211f}
+.quiz-opt{padding:.8rem .95rem;text-align:left;font-size:.84rem;font-weight:500;color:var(--tx);border-radius:12px;background:var(--raised);border:1px solid var(--line-2);transition:all .18s var(--ease)}
+.quiz-opt:not(:disabled):hover{border-color:var(--lib);background:#1a2733}
+.quiz-opt.correct{background:rgba(79,185,159,.18);border-color:var(--pri)}
+.quiz-opt.wrong{background:rgba(224,123,136,.16);border-color:var(--rose)}
+
+@keyframes sg-wave{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(15deg)}}
+@keyframes sg-nod{0%,100%{transform:translateY(-4px)}50%{transform:translateY(5px)}}
+@keyframes sg-shake{0%,100%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
+@keyframes sg-point{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}
+@keyframes sg-up{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes sg-mouth{0%,100%{transform:translateY(4px)}50%{transform:translateY(-4px)}}
+@keyframes sg-tilt{0%,100%{transform:rotate(0)}50%{transform:rotate(-20deg)}}
+@keyframes sg-circle{0%{transform:translate(0,-5px)}25%{transform:translate(5px,0)}50%{transform:translate(0,5px)}75%{transform:translate(-5px,0)}100%{transform:translate(0,-5px)}}
+.anim-wave{animation:sg-wave 1.15s ease-in-out infinite}.anim-nod{animation:sg-nod .95s ease-in-out infinite}
+.anim-shake{animation:sg-shake .65s ease-in-out infinite}.anim-point{animation:sg-point .95s ease-in-out infinite}
+.anim-up{animation:sg-up 1.05s ease-in-out infinite}.anim-mouth{animation:sg-mouth 1.05s ease-in-out infinite}
+.anim-tilt{animation:sg-tilt 1.35s ease-in-out infinite}.anim-circle{animation:sg-circle 1.45s linear infinite}
+@media(prefers-reduced-motion:reduce){[class*="anim-"]{animation:none!important}}
+
+.prac-wrap{position:relative;width:100%;border-radius:16px;overflow:hidden;background:#06090e;border:1px solid var(--line-2)}
+.prac-wrap canvas{display:block;width:100%;height:auto}
+.prac-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:1.25rem;text-align:center;font-size:.88rem;color:var(--tx);background:rgba(8,12,18,.88)}
+.prac-hint{margin:.6rem 0;padding:.65rem .9rem;border-radius:12px;font-size:.84rem;font-weight:500;color:#f1dba9;background:rgba(224,178,95,.1);border:1px solid rgba(224,178,95,.28)}
+.prac-chip{display:flex;flex-direction:column;gap:2px;padding:.6rem .75rem;border-radius:12px;background:var(--raised);border:1px solid var(--line);transition:border-color .2s var(--ease),background .2s var(--ease)}
+.prac-chip span{display:flex;align-items:center;gap:.4rem;font-size:.8rem;font-weight:700;color:var(--tx)}
+.prac-chip small{font-size:.72rem;color:var(--tx-3);line-height:1.3}
+.prac-chip.ok{background:rgba(79,185,159,.14);border-color:var(--pri)}
+.prac-chip.ok span{color:var(--pri-hi)}
+.prac-chip.ok small{color:var(--tx-2)}
+.prac-target-figure{display:flex;align-items:center;gap:.6rem;margin:.4rem 0;padding:.5rem .6rem;border-radius:12px;background:rgba(141,162,238,.08);border:1px solid rgba(141,162,238,.26)}
+/* Figura de referência dos sinais do vocabulário (ex.: COMER) */
+.sign-figure{display:flex;flex:0 0 auto;align-items:center;justify-content:center;width:88px;height:88px;border-radius:14px;background:linear-gradient(135deg,rgba(141,162,238,.2),rgba(79,185,159,.12));border:1px solid rgba(141,162,238,.42);font-size:2.6rem;line-height:1;color:#cfd6fa;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+.sign-figure i{display:block}
+/* Ícones próprios de alguns sinais (seguem a cor do tema) */
+.sign-custom-icon{display:inline-block;width:1em;height:1em;line-height:0;vertical-align:middle;color:inherit}
+.sign-custom-icon svg{width:100%;height:100%;display:block}
+
+#gameCanvas{touch-action:none}
+
+/* Calibração automática da postura */
+.auto-calib{margin-top:.35rem;max-width:22rem}
+.auto-calib>span:first-child{display:block;font-size:.64rem;font-weight:600;color:#9ee7d0;line-height:1.3}
+.auto-calib[data-state="idle"]>span:first-child{color:#cbd5e1}
+.auto-calib[data-state="done"]>span:first-child{color:#6ee7b7}
+.auto-calib-track{display:block;height:3px;margin-top:.3rem;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.auto-calib-track>span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#4fb99f);transition:width .12s linear}
+
+/* Feedback ao vivo do treinador */
+.cue-banner{background:rgba(17,24,32,.95);border:1px solid var(--line-2);box-shadow:0 12px 30px rgba(0,0,0,.5);transition:opacity .18s var(--ease),transform .18s var(--ease)}
+.cue-banner.good{border-color:rgba(79,185,159,.7);color:#bfe6db}
+.cue-banner.warn{border-color:rgba(224,178,95,.7);color:#f1dba9}
+.cue-banner.bad{border-color:rgba(224,123,136,.7);color:#f2c3c8}
+
+/* Cartão do instrutor: passos e erros comuns */
+.coach-howto{border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--line);overflow:hidden}
+.coach-howto>summary{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.45rem .65rem;font-size:.72rem;font-weight:700;color:var(--tx-2);cursor:pointer;list-style:none}
+.coach-howto>summary::-webkit-details-marker{display:none}
+.coach-howto[open]>summary{border-bottom:1px solid var(--line)}
+.coach-steps{margin:0;padding:.5rem .65rem .35rem 1.65rem;font-size:.72rem;line-height:1.45;color:var(--tx-2);list-style:decimal}
+.coach-steps li+li{margin-top:.18rem}
+.coach-steps li::marker{color:var(--pri-hi);font-weight:700}
+.coach-mistake{margin:0;padding:.1rem .65rem .55rem;font-size:.7rem;line-height:1.4;color:#f1dba9}
+.coach-mistake i{color:var(--amber)}
+
+/* Prática de Libras: etapas guiadas */
+.prac-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:.5rem 0}
+.prac-step{position:relative;padding:.5rem .45rem;border-radius:10px;background:var(--raised);border:1px solid var(--line);font-size:.7rem;line-height:1.25;color:var(--tx-3);transition:all .2s var(--ease)}
+.prac-step b{display:block;font-size:.72rem;color:var(--tx-2);margin-bottom:1px}
+.prac-step.active{border-color:var(--lib);background:rgba(141,162,238,.13);color:var(--tx);box-shadow:inset 0 0 0 1px var(--lib)}
+.prac-step.active b{color:#cfd6fa}
+.prac-step.ok{border-color:var(--pri);background:rgba(79,185,159,.13)}
+.prac-step.ok b{color:var(--pri-hi)}
+.prac-step-bar{height:3px;margin-top:4px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.prac-step-bar>span{display:block;height:100%;width:0;background:var(--pri);transition:width .12s linear}
+.prac-guided-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:.1rem 0 .5rem;font-size:.72rem;color:var(--tx-3)}
+.prac-guided-row label{display:flex;align-items:center;gap:.4rem;cursor:pointer;color:var(--tx-2)}
+.prac-guided-row .prac-hint{margin:.15rem 0 0;padding:.3rem .5rem;font-size:.7rem;background:transparent;border:0;color:var(--tx-3)}
+
+/* Handshape desenhado em SVG nas lições */
+.handshape-figure{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:84px;padding:.4rem;border-radius:12px;background:rgba(141,162,238,.07);border:1px solid rgba(141,162,238,.22)}
+.handshape-figure svg{width:92px;height:92px;display:block}
+.handshape-figure i{font-size:1.9rem;color:var(--lib)}
+.handshape-figure small{font-size:.6rem;line-height:1.2;text-align:center;color:var(--tx-2)}
+.lesson-param-grid{display:grid;grid-template-columns:1fr 1fr;gap:.35rem}
+.lesson-param{display:flex;align-items:flex-start;gap:.45rem;padding:.5rem .6rem;border-radius:10px;background:var(--raised);border:1px solid var(--line)}
+.lesson-param i{color:var(--lib);font-size:.95rem;margin-top:1px}
+.lesson-param span{display:block;font-size:.64rem;font-weight:700;color:var(--lib);text-transform:uppercase;letter-spacing:.03em}
+.lesson-param p{font-size:.75rem;line-height:1.35;color:var(--tx)}
+.lesson-memory{display:flex;gap:.55rem;padding:.55rem .7rem;border-radius:10px;background:rgba(141,162,238,.08);border:1px solid rgba(141,162,238,.25);font-size:.75rem;line-height:1.4;color:#dbe2fb}
+.lesson-memory i{color:var(--lib);font-size:1rem;margin-top:1px}
+
+/* Alfabeto manual de Libras */
+.alpha-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:.45rem}
+.alpha-card{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.45rem .25rem;border-radius:12px;background:var(--raised);border:1px solid var(--line);color:var(--tx-2);transition:transform .18s var(--ease),border-color .18s var(--ease),background .18s var(--ease)}
+.alpha-card:hover{transform:translateY(-2px);border-color:var(--lib);background:rgba(141,162,238,.12)}
+.alpha-card svg{width:72px;height:72px;display:block}
+.alpha-letter{font-family:var(--font-display,Bricolage Grotesque,sans-serif);font-size:1.15rem;font-weight:800;color:#fff;line-height:1}
+.alpha-name{font-size:.6rem;color:var(--tx-3);line-height:1.1;text-align:center}
+.alpha-hero{display:flex;align-items:center;gap:.85rem;padding:.7rem;border-radius:14px;background:linear-gradient(135deg,rgba(141,162,238,.16),rgba(79,185,159,.10));border:1px solid rgba(141,162,238,.3)}
+.alpha-hero-letter{font-family:var(--font-display,Bricolage Grotesque,sans-serif);font-size:2.4rem;font-weight:900;color:#fff;line-height:1}
+.alpha-hero-name{font-size:.8rem;color:#cfd6fa}
+.alpha-note{font-size:.7rem;line-height:1.45;color:var(--tx-3);padding:.55rem .7rem;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.alpha-hero.compact{padding:.5rem .65rem;gap:.65rem}
+.alpha-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.35rem}
+.alpha-info{padding:.45rem .55rem;border-radius:10px;background:var(--raised);border:1px solid var(--line)}
+.alpha-info span{display:block;font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--lib)}
+.alpha-info p{margin:.1rem 0 0;font-size:.74rem;line-height:1.3;color:var(--tx)}
+.alpha-compact-note{margin:.35rem 0;font-size:.68rem;line-height:1.35;color:var(--tx-3)}
+.alpha-compact-note i{color:var(--amber)}
+
+/* Frase -> Libras */
+.phrase-input{width:100%;min-height:74px;resize:vertical;padding:.7rem .8rem;border-radius:12px;background:var(--raised);border:1px solid var(--line-2);color:var(--tx);font-size:.85rem;line-height:1.4}
+.phrase-input:focus{outline:none;border-color:var(--lib)}
+.phrase-summary{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.55rem 0;font-size:.7rem;color:var(--tx-3)}
+.phrase-summary b{color:var(--pri-hi)}
+.phrase-chips{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.4rem 0 .7rem}
+.phrase-chip{display:flex;flex-direction:column;align-items:center;min-width:58px;gap:.15rem;padding:.35rem .4rem;border-radius:12px;background:var(--raised);border:1px solid var(--line);color:var(--tx-2)}
+.phrase-chip.active{border-color:var(--lib);background:rgba(141,162,238,.16);box-shadow:0 0 0 1px var(--lib)}
+.phrase-chip.done{border-color:var(--pri);background:rgba(79,185,159,.14)}
+.phrase-chip i{font-size:1.35rem;color:var(--lib)}
+.phrase-chip b{font-size:.72rem;color:#fff;line-height:1.1;text-align:center}
+.phrase-chip small{font-size:.58rem;color:var(--tx-3);line-height:1.1;text-align:center;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phrase-arrow{font-size:.8rem;color:var(--tx-3)}
+
+/* Layout confortável em telas grandes (não parece versão de celular) */
+/* Coach falante */
+.agent-panel{padding:.7rem .8rem;border-radius:14px;background:rgba(12,18,24,.96);border:1px solid rgba(79,185,159,.55);box-shadow:0 16px 40px -12px rgba(0,0,0,.8);animation:agent-in .25s var(--ease)}
+@keyframes agent-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.agent-avatar{display:flex;align-items:center;justify-content:center;width:2rem;height:2rem;flex:0 0 auto;border-radius:10px;background:rgba(79,185,159,.16);border:1px solid rgba(79,185,159,.4);color:var(--pri-hi);font-size:1.05rem}
+.agent-mute{position:absolute;top:.4rem;right:.4rem;width:1.5rem;height:1.5rem;display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--tx-2);font-size:.8rem;transition:all .18s var(--ease)}
+.agent-mute:hover{color:var(--tx);border-color:var(--line-2)}
+.agent-mute.muted{color:var(--rose);border-color:rgba(224,123,136,.5)}
+@media(min-width:1024px){.agent-panel{max-width:26rem}.agent-panel p#agentText{font-size:.85rem}}
+
+/* Textos de instrução maiores e mais legíveis */
+#pracStageLabel{font-size:.95rem!important;line-height:1.3}
+#pracHint{font-size:.92rem!important;line-height:1.4;padding:.6rem .8rem!important}
+.prac-target-figure p{font-size:.82rem!important;line-height:1.35}
+.prac-target-figure p:first-child{font-size:.92rem!important}
+.phrase-summary{font-size:.85rem!important}
+.phrase-chip b{font-size:.9rem!important}
+.phrase-chip small{font-size:.7rem!important}
+.alpha-info p{font-size:.86rem!important}
+.alpha-info span{font-size:.68rem!important}
+.alpha-compact-note{font-size:.8rem!important}
+.alpha-hero-name{font-size:.9rem!important}
+.lesson-text{font-size:.95rem!important}
+.lesson-label{font-size:.8rem!important}
+
+@media(min-width:1024px){
+  #startOverlay{max-width:1180px;padding:1.9rem 2.2rem}
+  #resultOverlay{max-width:640px;padding:2rem}
+  #workoutCoachCard{width:560px;max-width:calc(100% - 2rem)}
+  .main-tab{font-size:1rem;padding:.85rem 1rem}
+  .seg-btn{font-size:.95rem;padding:.8rem .6rem}
+  .seg-btn small{font-size:.8rem}
+  .step-title{font-size:1rem}
+  .prog-card{padding:1rem 1.1rem;gap:5px}
+  .prog-ico{font-size:1.8rem}
+  .prog-name{font-size:1rem}
+  .prog-desc{font-size:.85rem}
+  .exercise-tile{padding:.95rem .8rem}
+  .sign-card{padding:1.15rem .7rem;gap:8px}
+  .sign-emoji{font-size:2.3rem}
+  .sign-word{font-size:.95rem}
+  .lesson-emoji{width:5.6rem;height:5.6rem;font-size:3rem}
+  .lesson-label{font-size:.85rem}
+  .lesson-text{font-size:.98rem}
+  .flashcard{min-height:280px;padding:1.8rem}
+  .quiz-opt{font-size:.98rem;padding:1rem 1.1rem}
+  .alpha-card svg{width:88px;height:88px}
+  .alpha-letter{font-size:1.4rem}
+  .alpha-info p{font-size:.82rem}
+  .alpha-hero-letter{font-size:3rem}
+  .phrase-input{font-size:1rem;min-height:100px}
+  .phrase-chip{min-width:74px}
+  .phrase-chip b{font-size:.85rem}
+  .phrase-chip small{font-size:.68rem}
+  .prac-hint{font-size:.95rem}
+  .prac-chip span{font-size:.9rem}
+  .prac-chip small{font-size:.8rem}
+}
+
+/* Skeleton legend during workouts */
+.skeleton-legend{display:flex;align-items:center;gap:.7rem;font-size:.64rem;color:var(--tx-3)}
+.skeleton-legend span{display:flex;align-items:center;gap:.3rem}
+.skeleton-legend i{width:.5rem;height:.5rem;border-radius:99px;display:inline-block}
+
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#33465a;border-radius:999px}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--pri-hi);outline-offset:2px}
+
+/* Seletor da câmera */
+#cameraSelect { min-width: 112px; max-width: 170px; }
+@media (max-width: 640px) {
+  #cameraSelect { max-width: 112px; font-size: 11px; }
+}
+
+/* Alfabeto: apenas as mãos reais (vídeo "Alfabeto em Libras" — Neto Libras) */
+.alpha-figure{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;line-height:0}
+.alpha-figure .alpha-real-hand{display:block;width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+.prac-target-figure .alpha-figure .alpha-real-hand{width:88px;height:88px}
+.alpha-hero .alpha-figure .alpha-real-hand{width:146px;height:146px}
+.alpha-hero.compact .alpha-figure .alpha-real-hand{width:104px;height:104px}
+.phrase-chip .alpha-figure .alpha-real-hand{width:40px;height:40px}
+@media (max-width: 640px){
+  .prac-target-figure .alpha-figure .alpha-real-hand{width:104px;height:104px}
+}
